@@ -1,11 +1,21 @@
 use crate::diag::{Diagnostic, Severity};
 use crate::model::{Bottle, Cell, Vintage};
+use crate::styles::StyleTable;
 
 pub struct Config {
     pub as_of: i32,
+    pub styles: StyleTable,
 }
 
-pub const KNOWN_CODES: &[&str] = &["E001", "E002", "E003", "E004", "E005", "E006", "W101", "N101"];
+impl Config {
+    pub fn new(as_of: i32) -> Config {
+        Config { as_of, styles: StyleTable::builtin() }
+    }
+}
+
+pub const KNOWN_CODES: &[&str] = &[
+    "E001", "E002", "E003", "E004", "E005", "E006", "W101", "W201", "W202", "W203", "N101",
+];
 
 /// how many years past the window before we stop calling it "a bit late"
 pub const LONG_DEAD_YEARS: i32 = 2;
@@ -67,6 +77,97 @@ pub fn check_window(b: &Bottle, cfg: &Config, out: &mut Vec<Diagnostic>) {
     }
 
     check_expiry(b, to, cfg, out);
+}
+
+/// Compares the window with what the style normally does. Only for vintage
+/// wines, NV bottles have no harvest year to count from.
+pub fn check_style(b: &Bottle, cfg: &Config, out: &mut Vec<Diagnostic>) {
+    let style = match &b.style {
+        Some(s) => s,
+        None => return,
+    };
+    let year = match b.vintage.as_ref().map(|v| v.value) {
+        Some(Vintage::Year(y)) => y,
+        _ => return,
+    };
+    let (from, to) = match (&b.drink_from, &b.drink_to) {
+        (Some(f), Some(t)) => (f, t),
+        _ => return,
+    };
+
+    let range = match cfg.styles.get(&style.value) {
+        Some(r) => r,
+        None => {
+            let mut d = Diagnostic::new(
+                "W203",
+                Severity::Warning,
+                b.row,
+                (style.start, style.end),
+                format!("unknown style `{}`", style.value),
+            )
+            .label("not in the style table");
+            d = match cfg.styles.suggest(&style.value) {
+                Some(s) => d.help(format!("did you mean `{}`?", s)),
+                None => d.help("add it with --styles <file> to get window checks"),
+            };
+            out.push(d);
+            return;
+        }
+    };
+
+    // the window is already broken, E002/E003 say that better
+    if from.value > to.value || from.value < year {
+        return;
+    }
+
+    let opens = from.value - year;
+    let closes = to.value - year;
+    if opens < range.earliest {
+        out.push(
+            Diagnostic::new(
+                "W201",
+                Severity::Warning,
+                b.row,
+                (from.start, from.end),
+                format!(
+                    "{} opens {} years after harvest, {} usually needs at least {}",
+                    b.display_name(),
+                    opens,
+                    style.value,
+                    range.earliest
+                ),
+            )
+            .label("probably too early")
+            .help(format!(
+                "for {} the window normally starts around {}",
+                style.value,
+                year + range.earliest
+            )),
+        );
+    }
+    if closes > range.latest {
+        out.push(
+            Diagnostic::new(
+                "W202",
+                Severity::Warning,
+                b.row,
+                (to.start, to.end),
+                format!(
+                    "{} is meant to last {} years, {} rarely goes past {}",
+                    b.display_name(),
+                    closes,
+                    style.value,
+                    range.latest
+                ),
+            )
+            .label("probably too late")
+            .help(format!(
+                "for {} the window normally ends by {}",
+                style.value,
+                year + range.latest
+            )),
+        );
+    }
 }
 
 fn check_expiry(b: &Bottle, to: &Cell<i32>, cfg: &Config, out: &mut Vec<Diagnostic>) {

@@ -4,11 +4,13 @@ pub struct Options {
     pub as_of: Option<i32>,
     pub disable: Vec<String>,
     pub strict: bool,
+    pub styles: Option<String>,
 }
 
 pub const USAGE: &str = "usage: cellar-lint [options] <cellar.csv>
 
 options:
+  --styles FILE     extra style ranges (`barolo = 8..40`), overrides built-ins
   --as-of YEAR      pretend it is this year (default: current year)
   --disable CODES   comma separated rule codes to skip, e.g. N101,W101
   --strict          exit with status 1 on warnings too
@@ -37,6 +39,11 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
                         opts.disable.push(code.to_ascii_uppercase());
                     }
                 }
+            }
+            "--styles" => {
+                i += 1;
+                let v = args.get(i).ok_or("--styles needs a file")?;
+                opts.styles = Some(v.clone());
             }
             "--strict" => opts.strict = true,
             "-h" | "--help" => return Err(USAGE.to_string()),
