@@ -1,6 +1,7 @@
 pub mod cli;
 pub mod csv;
 pub mod diag;
+pub mod dupes;
 pub mod model;
 pub mod report;
 pub mod rules;
@@ -41,10 +42,13 @@ pub fn lint(src: &str, cfg: &Config) -> Result<Vec<Diagnostic>, LintError> {
         }
     }
     let mut out = Vec::new();
+    let mut seen = dupes::Seen::default();
     for row in &table.rows {
         let bottle = Bottle::from_row(&table, row, &mut out);
         rules::check_window(&bottle, cfg, &mut out);
         rules::check_style(&bottle, cfg, &mut out);
+        rules::check_storage(&bottle, cfg, &mut out);
+        seen.check(&bottle, &mut out);
     }
     Ok(out)
 }
