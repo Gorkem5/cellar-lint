@@ -6,7 +6,7 @@ const HEADER: &str = "producer,wine,vintage,drink_from,drink_to\n";
 
 fn run(rows: &str) -> Vec<Diagnostic> {
     let src = format!("{}{}", HEADER, rows);
-    lint(&src, &Config { as_of: 2026 }).unwrap()
+    lint(&src, &Config::new(2026)).unwrap()
 }
 
 fn codes(d: &[Diagnostic]) -> Vec<&'static str> {
@@ -79,6 +79,6 @@ fn short_row_is_reported() {
 
 #[test]
 fn missing_column_is_an_error() {
-    let r = lint("producer,wine\nA,B\n", &Config { as_of: 2026 });
+    let r = lint("producer,wine\nA,B\n", &Config::new(2026));
     assert!(matches!(r, Err(LintError::MissingColumn("vintage"))));
 }

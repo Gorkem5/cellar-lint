@@ -24,7 +24,20 @@ fn main() -> ExitCode {
         }
     };
 
-    let cfg = Config { as_of: opts.as_of.unwrap_or_else(current_year) };
+    let mut cfg = Config::new(opts.as_of.unwrap_or_else(current_year));
+    if let Some(path) = &opts.styles {
+        let text = match std::fs::read_to_string(path) {
+            Ok(t) => t,
+            Err(e) => {
+                eprintln!("cannot read {}: {}", path, e);
+                return ExitCode::from(2);
+            }
+        };
+        if let Err(e) = cfg.styles.merge_from_str(&text) {
+            eprintln!("{}: {}", path, e);
+            return ExitCode::from(2);
+        }
+    }
     let mut diags = match lint(&src, &cfg) {
         Ok(d) => d,
         Err(e) => {

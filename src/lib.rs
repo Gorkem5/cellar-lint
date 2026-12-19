@@ -4,6 +4,7 @@ pub mod diag;
 pub mod model;
 pub mod report;
 pub mod rules;
+pub mod styles;
 
 use diag::Diagnostic;
 use model::{Bottle, REQUIRED};
@@ -43,6 +44,7 @@ pub fn lint(src: &str, cfg: &Config) -> Result<Vec<Diagnostic>, LintError> {
     for row in &table.rows {
         let bottle = Bottle::from_row(&table, row, &mut out);
         rules::check_window(&bottle, cfg, &mut out);
+        rules::check_style(&bottle, cfg, &mut out);
     }
     Ok(out)
 }
