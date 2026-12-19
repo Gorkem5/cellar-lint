@@ -107,14 +107,37 @@ pub fn split_line(line: &str, line_no: usize) -> Result<Vec<Field>, CsvError> {
     Ok(fields)
 }
 
+/// `# cellar-lint: ignore W201, W101` -> ["W201", "W101"]
+fn parse_ignore(comment: &str) -> Vec<String> {
+    let body = comment.trim_start_matches('#').trim();
+    let rest = match body.strip_prefix("cellar-lint:") {
+        Some(r) => r.trim(),
+        None => return Vec::new(),
+    };
+    let codes = match rest.strip_prefix("ignore") {
+        Some(c) => c,
+        None => return Vec::new(),
+    };
+    codes
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_ascii_uppercase())
+        .collect()
+}
+
 pub fn parse(src: &str) -> Result<Table, CsvError> {
     let mut header: Option<Vec<String>> = None;
     let mut rows = Vec::new();
+    let mut pending: Vec<String> = Vec::new();
     let src = src.strip_prefix('\u{feff}').unwrap_or(src);
     for (idx, line) in src.lines().enumerate() {
         let line_no = idx + 1;
         let trimmed = line.trim();
-        if trimmed.is_empty() || trimmed.starts_with('#') {
+        if trimmed.starts_with('#') {
+            pending.extend(parse_ignore(trimmed));
+            continue;
+        }
+        if trimmed.is_empty() {
             continue;
         }
         let fields = split_line(line, line_no)?;
@@ -131,7 +154,7 @@ pub fn parse(src: &str) -> Result<Table, CsvError> {
             line_no,
             raw: line.to_string(),
             fields,
-            ignores: Vec::new(),
+            ignores: std::mem::take(&mut pending),
         });
     }
     match header {
@@ -215,6 +238,22 @@ mod tests {
     fn bom_is_stripped() {
         let t = parse("\u{feff}producer,vintage\nRidge,2005\n").unwrap();
         assert_eq!(t.col("producer"), Some(0));
+    }
+
+    #[test]
+    fn ignore_comment_attaches_to_next_row_only() {
+        let t = parse(
+            "producer,vintage\n# cellar-lint: ignore W201, w101\nRidge,2005\nOther,2006\n",
+        )
+        .unwrap();
+        assert_eq!(t.rows[0].ignores, vec!["W201", "W101"]);
+        assert!(t.rows[1].ignores.is_empty());
+    }
+
+    #[test]
+    fn ordinary_comments_are_not_directives() {
+        assert!(parse_ignore("# ignore W201 please").is_empty());
+        assert!(parse_ignore("# cellar-lint: something else").is_empty());
     }
 
     #[test]

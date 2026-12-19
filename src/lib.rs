@@ -44,11 +44,18 @@ pub fn lint(src: &str, cfg: &Config) -> Result<Vec<Diagnostic>, LintError> {
     let mut out = Vec::new();
     let mut seen = dupes::Seen::default();
     for row in &table.rows {
+        let start = out.len();
         let bottle = Bottle::from_row(&table, row, &mut out);
         rules::check_window(&bottle, cfg, &mut out);
         rules::check_style(&bottle, cfg, &mut out);
         rules::check_storage(&bottle, cfg, &mut out);
         seen.check(&bottle, &mut out);
+
+        if !row.ignores.is_empty() {
+            let mut mine = out.split_off(start);
+            mine.retain(|d| !row.ignores.iter().any(|c| c == d.code));
+            out.append(&mut mine);
+        }
     }
     Ok(out)
 }
