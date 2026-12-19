@@ -110,6 +110,7 @@ pub fn split_line(line: &str, line_no: usize) -> Result<Vec<Field>, CsvError> {
 pub fn parse(src: &str) -> Result<Table, CsvError> {
     let mut header: Option<Vec<String>> = None;
     let mut rows = Vec::new();
+    let src = src.strip_prefix('\u{feff}').unwrap_or(src);
     for (idx, line) in src.lines().enumerate() {
         let line_no = idx + 1;
         let trimmed = line.trim();
@@ -194,6 +195,26 @@ mod tests {
         assert_eq!(t.rows.len(), 1);
         assert_eq!(t.rows[0].line_no, 4);
         assert_eq!(t.col("vintage"), Some(1));
+    }
+
+    #[test]
+    fn junk_after_closing_quote_is_dropped() {
+        let f = split_line("\"Ridge\"junk,2005", 1).unwrap();
+        assert_eq!(f[0].text, "Ridge");
+        assert_eq!(f[1].text, "2005");
+    }
+
+    #[test]
+    fn utf8_in_quoted_field() {
+        let f = split_line("\"Château Margaux\",1990", 1).unwrap();
+        assert_eq!(f[0].text, "Château Margaux");
+        assert_eq!(f[1].text, "1990");
+    }
+
+    #[test]
+    fn bom_is_stripped() {
+        let t = parse("\u{feff}producer,vintage\nRidge,2005\n").unwrap();
+        assert_eq!(t.col("producer"), Some(0));
     }
 
     #[test]
