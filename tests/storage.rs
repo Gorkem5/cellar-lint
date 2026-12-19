@@ -52,6 +52,18 @@ fn same_wine_in_different_bins_is_ok() {
 }
 
 #[test]
+fn quoted_storage_with_spaces_still_counts() {
+    let d = run("Taylor's,Vargellas,2000,3,2020,2060,C1-01,\" Garage \"\n");
+    assert_eq!(codes(&d), vec!["W301"]);
+}
+
+#[test]
+fn different_vintages_sharing_a_bin_are_flagged() {
+    let d = run("Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nRidge,Monte Bello,2013,1,2023,2040,A1-05,cellar\n");
+    assert_eq!(codes(&d), vec!["W303"]);
+}
+
+#[test]
 fn shared_bin() {
     let d = run("Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nVietti,Barolo,2016,1,2028,2050,A1-05,cellar\n");
     assert_eq!(codes(&d), vec!["W303"]);

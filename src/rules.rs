@@ -48,7 +48,7 @@ pub fn check_storage(b: &Bottle, cfg: &Config, out: &mut Vec<Diagnostic>) {
     if empty {
         return;
     }
-    if WARM_PLACES.contains(&place.value.to_lowercase().as_str())
+    if WARM_PLACES.contains(&place.value.trim().to_lowercase().as_str())
         && to.value - cfg.as_of >= LONG_KEEP_YEARS
     {
         out.push(
