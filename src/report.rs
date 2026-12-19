@@ -30,6 +30,56 @@ pub fn render_text(path: &str, d: &Diagnostic) -> String {
     out
 }
 
+fn json_str(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 2);
+    out.push('"');
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// One JSON array, one object per diagnostic. Columns are 1-based, in chars.
+pub fn render_json(path: &str, diags: &[Diagnostic]) -> String {
+    let mut out = String::from("[");
+    for (i, d) in diags.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        let col = d.raw[..d.start].chars().count() + 1;
+        let end_col = d.raw[..d.end].chars().count() + 1;
+        out.push_str(&format!(
+            "\n  {{\"file\": {}, \"line\": {}, \"column\": {}, \"end_column\": {}, \"code\": {}, \"severity\": {}, \"message\": {}, \"label\": {}, \"help\": {}}}",
+            json_str(path),
+            d.line_no,
+            col,
+            end_col,
+            json_str(d.code),
+            json_str(d.severity.label()),
+            json_str(&d.message),
+            json_str(&d.label),
+            match &d.help {
+                Some(h) => json_str(h),
+                None => "null".to_string(),
+            },
+        ));
+    }
+    if !diags.is_empty() {
+        out.push('\n');
+    }
+    out.push(']');
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -73,6 +123,28 @@ mod tests {
         let want = src_line.find("2040").map(|b| src_line[..b].chars().count()).unwrap();
         assert!(src_col <= want);
         assert_eq!(caret_col, want);
+    }
+
+    #[test]
+    fn json_escapes_and_columns() {
+        let row = Row {
+            line_no: 3,
+            raw: "Dönnhoff,\"x\",2040".to_string(),
+            fields: vec![],
+            ignores: vec![],
+        };
+        let start = row.raw.find("2040").unwrap();
+        let d = Diagnostic::new("E002", Severity::Error, &row, (start, start + 4), "say \"hi\"");
+        let j = render_json("a\\b.csv", &[d]);
+        assert!(j.contains("\"file\": \"a\\\\b.csv\""));
+        assert!(j.contains("\"message\": \"say \\\"hi\\\"\""));
+        assert!(j.contains("\"column\": 14"));
+        assert!(j.contains("\"help\": null"));
+    }
+
+    #[test]
+    fn json_empty() {
+        assert_eq!(render_json("x.csv", &[]), "[]");
     }
 
     #[test]

@@ -2,6 +2,7 @@ pub mod cli;
 pub mod csv;
 pub mod diag;
 pub mod dupes;
+pub mod explain;
 pub mod model;
 pub mod report;
 pub mod rules;

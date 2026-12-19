@@ -5,11 +5,15 @@ pub struct Options {
     pub disable: Vec<String>,
     pub strict: bool,
     pub styles: Option<String>,
+    pub json: bool,
+    pub explain: Option<String>,
 }
 
 pub const USAGE: &str = "usage: cellar-lint [options] <cellar.csv>
 
 options:
+  --format text|json  output style (default: text)
+  --explain CODE    describe a rule, e.g. --explain W201, and exit
   --styles FILE     extra style ranges (`barolo = 8..40`), overrides built-ins
   --as-of YEAR      pretend it is this year (default: current year)
   --disable CODES   comma separated rule codes to skip, e.g. N101,W101
@@ -45,6 +49,20 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
                 let v = args.get(i).ok_or("--styles needs a file")?;
                 opts.styles = Some(v.clone());
             }
+            "--format" => {
+                i += 1;
+                match args.get(i).map(|s| s.as_str()) {
+                    Some("text") => opts.json = false,
+                    Some("json") => opts.json = true,
+                    Some(other) => return Err(format!("--format: unknown format `{}`", other)),
+                    None => return Err("--format needs text or json".to_string()),
+                }
+            }
+            "--explain" => {
+                i += 1;
+                let v = args.get(i).ok_or("--explain needs a rule code")?;
+                opts.explain = Some(v.clone());
+            }
             "--strict" => opts.strict = true,
             "-h" | "--help" => return Err(USAGE.to_string()),
             _ if a.starts_with('-') => return Err(format!("unknown option `{}`", a)),
@@ -57,7 +75,7 @@ pub fn parse_args(args: &[String]) -> Result<Options, String> {
         }
         i += 1;
     }
-    if opts.file.is_empty() {
+    if opts.file.is_empty() && opts.explain.is_none() {
         return Err(USAGE.to_string());
     }
     Ok(opts)
@@ -102,6 +120,15 @@ mod tests {
     fn disable_list() {
         let o = parse_args(&args(&["--disable", "n101, w101", "c.csv"])).unwrap();
         assert_eq!(o.disable, vec!["N101", "W101"]);
+    }
+
+    #[test]
+    fn format_and_explain() {
+        let o = parse_args(&args(&["--format", "json", "c.csv"])).unwrap();
+        assert!(o.json);
+        let o = parse_args(&args(&["--explain", "W201"])).unwrap();
+        assert_eq!(o.explain.as_deref(), Some("W201"));
+        assert!(parse_args(&args(&["--format", "xml", "c.csv"])).is_err());
     }
 
     #[test]
