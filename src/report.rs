@@ -10,8 +10,13 @@ pub fn render_text(path: &str, d: &Diagnostic) -> String {
     out.push_str(&format!("{} |\n", gutter));
     out.push_str(&format!("{} | {}\n", num, d.raw));
 
-    let pad = " ".repeat(d.start);
-    let width = if d.end > d.start { d.end - d.start } else { 1 };
+    // start/end are byte offsets, the terminal counts chars
+    let pad = " ".repeat(d.raw[..d.start].chars().count());
+    let width = if d.end > d.start {
+        d.raw[d.start..d.end].chars().count()
+    } else {
+        1
+    };
     let carets = "^".repeat(width);
     out.push_str(&format!("{} | {}{}", gutter, pad, carets));
     if !d.label.is_empty() {
@@ -50,6 +55,24 @@ mod tests {
   = help: drink it
 ";
         assert_eq!(text, expect);
+    }
+
+    #[test]
+    fn carets_line_up_after_accents() {
+        let raw = "Dönnhoff,Spätlese,2017,2040,2027";
+        let start = raw.find("2040").unwrap();
+        let row = Row { line_no: 1, raw: raw.to_string(), fields: vec![], ignores: vec![] };
+        let d = Diagnostic::new("E002", Severity::Error, &row, (start, start + 4), "x");
+        let text = render_text("c.csv", &d);
+        let lines: Vec<&str> = text.lines().collect();
+        let src_line = lines[3];
+        let caret_line = lines[4];
+        let src_col = src_line.chars().position(|c| c == '2').unwrap();
+        let caret_col = caret_line.chars().position(|c| c == '^').unwrap();
+        // first '2' in the row is in 2017, so search from the 2040 offset instead
+        let want = src_line.find("2040").map(|b| src_line[..b].chars().count()).unwrap();
+        assert!(src_col <= want);
+        assert_eq!(caret_col, want);
     }
 
     #[test]
