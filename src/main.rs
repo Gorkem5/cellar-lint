@@ -2,7 +2,8 @@ use std::process::ExitCode;
 
 use cellar_lint::cli::{current_year, parse_args};
 use cellar_lint::diag::Severity;
-use cellar_lint::report::{render_text, summary};
+use cellar_lint::explain::explain;
+use cellar_lint::report::{render_json, render_text, summary};
 use cellar_lint::rules::Config;
 use cellar_lint::lint;
 
@@ -15,6 +16,19 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
+
+    if let Some(code) = &opts.explain {
+        return match explain(code) {
+            Some(text) => {
+                print!("{}", text);
+                ExitCode::SUCCESS
+            }
+            None => {
+                eprintln!("no such rule `{}`", code);
+                ExitCode::from(2)
+            }
+        };
+    }
 
     let src = match std::fs::read_to_string(&opts.file) {
         Ok(s) => s,
@@ -55,10 +69,14 @@ fn main() -> ExitCode {
     diags.retain(|d| !opts.disable.iter().any(|c| c == d.code));
     diags.sort_by_key(|d| d.line_no);
 
-    for d in &diags {
-        println!("{}", render_text(&opts.file, d));
+    if opts.json {
+        println!("{}", render_json(&opts.file, &diags));
+    } else {
+        for d in &diags {
+            println!("{}", render_text(&opts.file, d));
+        }
+        println!("{}", summary(&diags));
     }
-    println!("{}", summary(&diags));
 
     let errors = diags.iter().any(|d| d.severity == Severity::Error);
     let warnings = diags.iter().any(|d| d.severity == Severity::Warning);
