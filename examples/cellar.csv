@@ -1,0 +1,15 @@
+# sample cellar, all of this is made up
+producer,wine,vintage,style,qty,drink_from,drink_to,bin,storage
+Château Léoville-Barton,Saint-Julien,2010,bordeaux,6,2022,2040,A1-03,cellar
+Domaine Faiveley,Gevrey-Chambertin,2015,burgundy-red,3,2022,2032,A1-04,cellar
+Giacomo Conterno,Barolo Cascina Francia,2016,barolo,2,2028,2050,A2-01,cellar
+Vietti,Castiglione Barolo,2018,barolo,2,2020,2022,A2-02,cellar
+Bründlmayer,Riesling Heiligenstein,2019,riesling,6,2021,2035,B1-02,cellar
+Domaine Tempier,Bandol Rosé,2023,rose,6,2024,2025,B2-01,fridge
+Ridge,Monte Bello,2005,bordeaux,1,2015,2021,A1-05,cellar
+Taylor's,"Vintage Port, Quinta Vargellas",2000,port-vintage,3,2020,2060,C1-01,cellar
+Laurent-Perrier,Brut,NV,champagne-nv,4,2024,2026,B3-01,kitchen
+Dönnhoff,Hermannshöhle Spätlese,2017,riesling,3,2040,2027,B1-03,cellar
+Clos Rougeard,Le Bourg,2031,loire-cabernet-franc,1,2028,2045,A3-01,cellar
+,Sancerre,2022,white-crisp,2,2023,2026,B2-04,cellar
+Opus One,Overture,20l8,bordeaux,2,2023,2040,A3-02,cellar

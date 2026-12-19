@@ -1,1 +1,46 @@
 pub mod csv;
+pub mod diag;
+pub mod model;
+pub mod rules;
+
+use diag::Diagnostic;
+use model::{Bottle, REQUIRED};
+use rules::Config;
+
+#[derive(Debug)]
+pub enum LintError {
+    Csv(csv::CsvError),
+    MissingColumn(&'static str),
+}
+
+impl std::fmt::Display for LintError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            LintError::Csv(e) => write!(f, "{}", e),
+            LintError::MissingColumn(c) => write!(f, "required column `{}` not found in header", c),
+        }
+    }
+}
+
+impl std::error::Error for LintError {}
+
+impl From<csv::CsvError> for LintError {
+    fn from(e: csv::CsvError) -> Self {
+        LintError::Csv(e)
+    }
+}
+
+pub fn lint(src: &str, cfg: &Config) -> Result<Vec<Diagnostic>, LintError> {
+    let table = csv::parse(src)?;
+    for name in REQUIRED {
+        if table.col(name).is_none() {
+            return Err(LintError::MissingColumn(name));
+        }
+    }
+    let mut out = Vec::new();
+    for row in &table.rows {
+        let bottle = Bottle::from_row(&table, row, &mut out);
+        rules::check_window(&bottle, cfg, &mut out);
+    }
+    Ok(out)
+}
