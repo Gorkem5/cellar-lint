@@ -142,6 +142,6 @@ mod tests {
     #[test]
     fn year_is_sane() {
         let y = current_year();
-        assert!(y >= 2024 && y < 2200);
+        assert!((2024..2200).contains(&y));
     }
 }

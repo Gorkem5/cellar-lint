@@ -36,7 +36,9 @@ fn ignoring_a_different_code_does_nothing() {
 
 #[test]
 fn several_codes_at_once() {
-    let d = run("# cellar-lint: ignore W201, W202\nTempier,Bandol,2023,rose,2024,2045\nVietti,Castiglione,2018,barolo,2020,2040\n");
+    let d = run(
+        "# cellar-lint: ignore W201, W202\nTempier,Bandol,2023,rose,2024,2045\nVietti,Castiglione,2018,barolo,2020,2040\n",
+    );
     // the second row is not covered
     assert_eq!(codes(&d), vec!["W201"]);
 }

@@ -17,7 +17,11 @@ fn identity(b: &Bottle) -> Option<String> {
         Vintage::Year(y) => y.to_string(),
         Vintage::NonVintage => "nv".to_string(),
     };
-    let bin = b.bin.as_ref().map(|c| c.value.to_lowercase()).unwrap_or_default();
+    let bin = b
+        .bin
+        .as_ref()
+        .map(|c| c.value.to_lowercase())
+        .unwrap_or_default();
     Some(format!("{}|{}|{}|{}", p, w, v, bin))
 }
 

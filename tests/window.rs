@@ -1,6 +1,6 @@
 use cellar_lint::diag::{Diagnostic, Severity};
 use cellar_lint::rules::Config;
-use cellar_lint::{lint, LintError};
+use cellar_lint::{LintError, lint};
 
 const HEADER: &str = "producer,wine,vintage,drink_from,drink_to\n";
 

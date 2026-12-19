@@ -18,7 +18,10 @@ fn tmp(name: &str, body: &str) -> String {
 
 #[test]
 fn styles_file_silences_w201() {
-    let without = bin().args(["--as-of", "2026", &example()]).output().unwrap();
+    let without = bin()
+        .args(["--as-of", "2026", &example()])
+        .output()
+        .unwrap();
     assert!(String::from_utf8(without.stdout).unwrap().contains("W201"));
 
     let styles = tmp("ok.styles", "barolo = 2..50\n");
@@ -32,7 +35,10 @@ fn styles_file_silences_w201() {
 #[test]
 fn bad_styles_file_is_exit_2() {
     let styles = tmp("bad.styles", "barolo = lots\n");
-    let out = bin().args(["--styles", &styles, &example()]).output().unwrap();
+    let out = bin()
+        .args(["--styles", &styles, &example()])
+        .output()
+        .unwrap();
     assert_eq!(out.status.code(), Some(2));
     let err = String::from_utf8(out.stderr).unwrap();
     assert!(err.contains("line 1"));

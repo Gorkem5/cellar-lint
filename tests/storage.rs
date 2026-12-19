@@ -39,7 +39,9 @@ fn zero_qty_does_not_also_complain_about_storage() {
 
 #[test]
 fn duplicate_rows() {
-    let d = run("Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nridge,monte bello,2012,1,2022,2040,A1-05,cellar\n");
+    let d = run(
+        "Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nridge,monte bello,2012,1,2022,2040,A1-05,cellar\n",
+    );
     assert_eq!(codes(&d), vec!["W302"]);
     assert_eq!(d[0].line_no, 3);
     assert!(d[0].label.contains("line 2"));
@@ -47,7 +49,9 @@ fn duplicate_rows() {
 
 #[test]
 fn same_wine_in_different_bins_is_ok() {
-    let d = run("Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nRidge,Monte Bello,2012,1,2022,2040,A1-06,cellar\n");
+    let d = run(
+        "Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nRidge,Monte Bello,2012,1,2022,2040,A1-06,cellar\n",
+    );
     assert!(d.is_empty());
 }
 
@@ -59,12 +63,16 @@ fn quoted_storage_with_spaces_still_counts() {
 
 #[test]
 fn different_vintages_sharing_a_bin_are_flagged() {
-    let d = run("Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nRidge,Monte Bello,2013,1,2023,2040,A1-05,cellar\n");
+    let d = run(
+        "Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nRidge,Monte Bello,2013,1,2023,2040,A1-05,cellar\n",
+    );
     assert_eq!(codes(&d), vec!["W303"]);
 }
 
 #[test]
 fn shared_bin() {
-    let d = run("Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nVietti,Barolo,2016,1,2028,2050,A1-05,cellar\n");
+    let d = run(
+        "Ridge,Monte Bello,2012,2,2022,2040,A1-05,cellar\nVietti,Barolo,2016,1,2028,2050,A1-05,cellar\n",
+    );
     assert_eq!(codes(&d), vec!["W303"]);
 }

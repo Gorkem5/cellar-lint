@@ -9,13 +9,16 @@ pub struct Config {
 
 impl Config {
     pub fn new(as_of: i32) -> Config {
-        Config { as_of, styles: StyleTable::builtin() }
+        Config {
+            as_of,
+            styles: StyleTable::builtin(),
+        }
     }
 }
 
 pub const KNOWN_CODES: &[&str] = &[
-    "E001", "E002", "E003", "E004", "E005", "E006", "W101", "W201", "W202", "W203", "W301",
-    "W302", "W303", "N101", "N301",
+    "E001", "E002", "E003", "E004", "E005", "E006", "W101", "W201", "W202", "W203", "W301", "W302",
+    "W303", "N101", "N301",
 ];
 
 const WARM_PLACES: &[&str] = &["kitchen", "garage", "attic", "loft", "conservatory"];
@@ -44,7 +47,7 @@ pub fn check_storage(b: &Bottle, cfg: &Config, out: &mut Vec<Diagnostic>) {
         (Some(p), Some(t)) => (p, t),
         _ => return,
     };
-    let empty = b.qty.as_ref().map_or(false, |q| q.value == 0);
+    let empty = b.qty.as_ref().is_some_and(|q| q.value == 0);
     if empty {
         return;
     }
@@ -65,7 +68,9 @@ pub fn check_storage(b: &Bottle, cfg: &Config, out: &mut Vec<Diagnostic>) {
                 ),
             )
             .label("too warm for long keeping")
-            .help("move it somewhere cool and steady, or shorten the window if you'll drink it soon"),
+            .help(
+                "move it somewhere cool and steady, or shorten the window if you'll drink it soon",
+            ),
         );
     }
 }

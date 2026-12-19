@@ -35,7 +35,13 @@ impl StyleTable {
     pub fn builtin() -> StyleTable {
         let mut map = BTreeMap::new();
         for (name, lo, hi) in DEFAULTS {
-            map.insert(name.to_string(), AgeRange { earliest: *lo, latest: *hi });
+            map.insert(
+                name.to_string(),
+                AgeRange {
+                    earliest: *lo,
+                    latest: *hi,
+                },
+            );
         }
         StyleTable { map }
     }
@@ -66,8 +72,13 @@ impl StyleTable {
             if lo > hi {
                 return Err(format!("line {}: {} is bigger than {}", i + 1, lo, hi));
             }
-            self.map
-                .insert(name.trim().to_ascii_lowercase(), AgeRange { earliest: lo, latest: hi });
+            self.map.insert(
+                name.trim().to_ascii_lowercase(),
+                AgeRange {
+                    earliest: lo,
+                    latest: hi,
+                },
+            );
         }
         Ok(())
     }
@@ -82,7 +93,7 @@ impl StyleTable {
         let mut best: Option<(&str, usize)> = None;
         for name in self.map.keys() {
             let d = edit_distance(&style, name);
-            if best.map_or(true, |(_, bd)| d < bd) {
+            if best.is_none_or(|(_, bd)| d < bd) {
                 best = Some((name.as_str(), d));
             }
         }
@@ -121,14 +132,21 @@ mod tests {
     #[test]
     fn builtin_has_barolo() {
         let t = StyleTable::builtin();
-        assert_eq!(t.get("Barolo"), Some(AgeRange { earliest: 8, latest: 40 }));
+        assert_eq!(
+            t.get("Barolo"),
+            Some(AgeRange {
+                earliest: 8,
+                latest: 40
+            })
+        );
         assert_eq!(t.get("nope"), None);
     }
 
     #[test]
     fn merge_overrides() {
         let mut t = StyleTable::builtin();
-        t.merge_from_str("# mine\nbarolo = 5..30\nmy-pet-nat = 0..2\n").unwrap();
+        t.merge_from_str("# mine\nbarolo = 5..30\nmy-pet-nat = 0..2\n")
+            .unwrap();
         assert_eq!(t.get("barolo").unwrap().earliest, 5);
         assert!(t.get("my-pet-nat").is_some());
     }

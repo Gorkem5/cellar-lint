@@ -36,7 +36,11 @@ fn text_cell(table: &Table, row: &Row, name: &str) -> Option<Cell<String>> {
     if f.text.is_empty() {
         return None;
     }
-    Some(Cell { value: f.text.clone(), start: f.start, end: f.end })
+    Some(Cell {
+        value: f.text.clone(),
+        start: f.start,
+        end: f.end,
+    })
 }
 
 fn num_cell<T: std::str::FromStr>(
@@ -51,7 +55,11 @@ fn num_cell<T: std::str::FromStr>(
         return None;
     }
     match f.text.parse::<T>() {
-        Ok(v) => Some(Cell { value: v, start: f.start, end: f.end }),
+        Ok(v) => Some(Cell {
+            value: v,
+            start: f.start,
+            end: f.end,
+        }),
         Err(_) => {
             diags.push(
                 Diagnostic::new(
@@ -62,7 +70,10 @@ fn num_cell<T: std::str::FromStr>(
                     format!("`{}` is not a valid number for {}", f.text, name),
                 )
                 .label("expected a whole number")
-                .help(format!("{} should look like 2015 (no decimals, no text)", name)),
+                .help(format!(
+                    "{} should look like 2015 (no decimals, no text)",
+                    name
+                )),
             );
             None
         }
@@ -81,7 +92,11 @@ impl<'a> Bottle<'a> {
                 end: c.end,
             }),
             Some(c) => match c.value.parse::<i32>() {
-                Ok(y) => Some(Cell { value: Vintage::Year(y), start: c.start, end: c.end }),
+                Ok(y) => Some(Cell {
+                    value: Vintage::Year(y),
+                    start: c.start,
+                    end: c.end,
+                }),
                 Err(_) => {
                     diags.push(
                         Diagnostic::new(
@@ -136,7 +151,11 @@ impl<'a> Bottle<'a> {
                             format!("row ends before the {} column", name),
                         )
                         .label("missing")
-                        .help(format!("expected {} columns, found {}", table.header.len(), row.fields.len())),
+                        .help(format!(
+                            "expected {} columns, found {}",
+                            table.header.len(),
+                            row.fields.len()
+                        )),
                     );
                     continue;
                 }
@@ -159,7 +178,11 @@ impl<'a> Bottle<'a> {
     }
 
     pub fn display_name(&self) -> String {
-        let p = self.producer.as_ref().map(|c| c.value.as_str()).unwrap_or("?");
+        let p = self
+            .producer
+            .as_ref()
+            .map(|c| c.value.as_str())
+            .unwrap_or("?");
         let w = self.wine.as_ref().map(|c| c.value.as_str()).unwrap_or("?");
         match self.vintage.as_ref().map(|c| c.value) {
             Some(Vintage::Year(y)) => format!("{} {} {}", p, w, y),

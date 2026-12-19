@@ -10,7 +10,10 @@ fn example() -> String {
 
 #[test]
 fn example_file_fails_with_errors() {
-    let out = bin().args(["--as-of", "2026", &example()]).output().unwrap();
+    let out = bin()
+        .args(["--as-of", "2026", &example()])
+        .output()
+        .unwrap();
     assert_eq!(out.status.code(), Some(1));
     let stdout = String::from_utf8(out.stdout).unwrap();
     assert!(stdout.contains("error[E002]"));
@@ -21,7 +24,13 @@ fn example_file_fails_with_errors() {
 #[test]
 fn disabling_codes() {
     let out = bin()
-        .args(["--as-of", "2026", "--disable", "E001,E002,E003,E004,E005,E006", &example()])
+        .args([
+            "--as-of",
+            "2026",
+            "--disable",
+            "E001,E002,E003,E004,E005,E006",
+            &example(),
+        ])
         .output()
         .unwrap();
     assert_eq!(out.status.code(), Some(0));
@@ -30,7 +39,14 @@ fn disabling_codes() {
 #[test]
 fn strict_makes_warnings_fail() {
     let out = bin()
-        .args(["--as-of", "2026", "--strict", "--disable", "E001,E002,E003,E004,E005,E006", &example()])
+        .args([
+            "--as-of",
+            "2026",
+            "--strict",
+            "--disable",
+            "E001,E002,E003,E004,E005,E006",
+            &example(),
+        ])
         .output()
         .unwrap();
     assert_eq!(out.status.code(), Some(1));

@@ -21,7 +21,10 @@ fn json_output_is_an_array() {
     assert!(s.trim_start().starts_with('['));
     assert!(s.trim_end().ends_with(']'));
     assert!(s.contains("\"code\": \"E002\""));
-    assert!(!s.contains("found "), "summary line should not be in json output");
+    assert!(
+        !s.contains("found "),
+        "summary line should not be in json output"
+    );
 }
 
 #[test]
@@ -41,7 +44,11 @@ fn explain_unknown_code() {
 #[test]
 fn every_known_code_has_an_explanation() {
     for code in KNOWN_CODES {
-        assert!(RULES.iter().any(|r| r.code == *code), "no explanation for {}", code);
+        assert!(
+            RULES.iter().any(|r| r.code == *code),
+            "no explanation for {}",
+            code
+        );
     }
     assert_eq!(RULES.len(), KNOWN_CODES.len());
 }

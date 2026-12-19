@@ -3,9 +3,9 @@ use std::process::ExitCode;
 use cellar_lint::cli::{current_year, parse_args};
 use cellar_lint::diag::Severity;
 use cellar_lint::explain::explain;
+use cellar_lint::lint;
 use cellar_lint::report::{render_json, render_text, summary};
 use cellar_lint::rules::Config;
-use cellar_lint::lint;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();

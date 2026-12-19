@@ -100,7 +100,11 @@ pub fn split_line(line: &str, line_no: usize) -> Result<Vec<Field>, CsvError> {
         i += 1; // the comma
         if i >= bytes.len() {
             // trailing comma means one more empty field
-            fields.push(Field { text: String::new(), start: i, end: i });
+            fields.push(Field {
+                text: String::new(),
+                start: i,
+                end: i,
+            });
             break;
         }
     }
@@ -142,12 +146,7 @@ pub fn parse(src: &str) -> Result<Table, CsvError> {
         }
         let fields = split_line(line, line_no)?;
         if header.is_none() {
-            header = Some(
-                fields
-                    .iter()
-                    .map(|f| f.text.to_ascii_lowercase())
-                    .collect(),
-            );
+            header = Some(fields.iter().map(|f| f.text.to_ascii_lowercase()).collect());
             continue;
         }
         rows.push(Row {
@@ -242,10 +241,9 @@ mod tests {
 
     #[test]
     fn ignore_comment_attaches_to_next_row_only() {
-        let t = parse(
-            "producer,vintage\n# cellar-lint: ignore W201, w101\nRidge,2005\nOther,2006\n",
-        )
-        .unwrap();
+        let t =
+            parse("producer,vintage\n# cellar-lint: ignore W201, w101\nRidge,2005\nOther,2006\n")
+                .unwrap();
         assert_eq!(t.rows[0].ignores, vec!["W201", "W101"]);
         assert!(t.rows[1].ignores.is_empty());
     }
