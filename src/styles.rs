@@ -86,8 +86,10 @@ impl StyleTable {
                 best = Some((name.as_str(), d));
             }
         }
+        // allow roughly one typo per three letters
+        let limit = (style.chars().count() / 3).clamp(1, 3);
         match best {
-            Some((n, d)) if d <= 3 => Some(n),
+            Some((n, d)) if d <= limit => Some(n),
             _ => None,
         }
     }
@@ -146,5 +148,7 @@ mod tests {
         assert_eq!(t.suggest("barollo"), Some("barolo"));
         assert_eq!(t.suggest("riesing"), Some("riesling"));
         assert_eq!(t.suggest("zzzzzzzzzzzz"), None);
+        // too short to guess from
+        assert_eq!(t.suggest("red"), None);
     }
 }
