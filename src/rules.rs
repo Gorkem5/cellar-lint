@@ -5,6 +5,8 @@ pub struct Config {
     pub as_of: i32,
 }
 
+pub const KNOWN_CODES: &[&str] = &["E001", "E002", "E003", "E004", "E005", "E006", "W101", "N101"];
+
 /// how many years past the window before we stop calling it "a bit late"
 pub const LONG_DEAD_YEARS: i32 = 2;
 

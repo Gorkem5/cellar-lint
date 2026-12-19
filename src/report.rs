@@ -25,6 +25,39 @@ pub fn render_text(path: &str, d: &Diagnostic) -> String {
     out
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::csv::{Field, Row};
+
+    #[test]
+    fn renders_one_diagnostic() {
+        let row = Row {
+            line_no: 9,
+            raw: "Ridge,Monte Bello,2005,2015,2021".to_string(),
+            fields: Vec::<Field>::new(),
+            ignores: vec![],
+        };
+        let d = Diagnostic::new("W101", Severity::Warning, &row, (28, 32), "late")
+            .label("closed in 2021")
+            .help("drink it");
+        let text = render_text("c.csv", &d);
+        let expect = "warning[W101]: late
+ --> c.csv:9
+  |
+9 | Ridge,Monte Bello,2005,2015,2021
+  |                             ^^^^ closed in 2021
+  = help: drink it
+";
+        assert_eq!(text, expect);
+    }
+
+    #[test]
+    fn summary_pluralises() {
+        assert_eq!(summary(&[]), "all clear, no problems found");
+    }
+}
+
 pub fn summary(diags: &[Diagnostic]) -> String {
     let count = |s: Severity| diags.iter().filter(|d| d.severity == s).count();
     let e = count(Severity::Error);

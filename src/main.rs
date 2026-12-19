@@ -33,6 +33,12 @@ fn main() -> ExitCode {
         }
     };
 
+    for c in &opts.disable {
+        if !cellar_lint::rules::KNOWN_CODES.contains(&c.as_str()) {
+            eprintln!("warning: --disable: unknown rule code `{}`", c);
+        }
+    }
+
     diags.retain(|d| !opts.disable.iter().any(|c| c == d.code));
     diags.sort_by_key(|d| d.line_no);
 
