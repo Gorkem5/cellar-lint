@@ -125,7 +125,21 @@ impl<'a> Bottle<'a> {
             };
             let f = match row.fields.get(idx) {
                 Some(f) => f,
-                None => continue,
+                None => {
+                    let end = row.raw.trim_end().len();
+                    diags.push(
+                        Diagnostic::new(
+                            "E005",
+                            Severity::Error,
+                            row,
+                            (end, end),
+                            format!("row ends before the {} column", name),
+                        )
+                        .label("missing")
+                        .help(format!("expected {} columns, found {}", table.header.len(), row.fields.len())),
+                    );
+                    continue;
+                }
             };
             if f.text.is_empty() {
                 diags.push(

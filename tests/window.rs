@@ -71,6 +71,13 @@ fn missing_value() {
 }
 
 #[test]
+fn short_row_is_reported() {
+    let d = run("Faiveley,Gevrey,2015\n");
+    assert_eq!(codes(&d), vec!["E005", "E005"]);
+    assert_eq!(d[0].start, d[0].raw.len());
+}
+
+#[test]
 fn missing_column_is_an_error() {
     let r = lint("producer,wine\nA,B\n", &Config { as_of: 2026 });
     assert!(matches!(r, Err(LintError::MissingColumn("vintage"))));

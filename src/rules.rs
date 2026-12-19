@@ -1,5 +1,5 @@
 use crate::diag::{Diagnostic, Severity};
-use crate::model::{Bottle, Vintage};
+use crate::model::{Bottle, Cell, Vintage};
 
 pub struct Config {
     pub as_of: i32,
@@ -64,11 +64,10 @@ pub fn check_window(b: &Bottle, cfg: &Config, out: &mut Vec<Diagnostic>) {
         }
     }
 
-    check_expiry(b, cfg, out);
+    check_expiry(b, to, cfg, out);
 }
 
-fn check_expiry(b: &Bottle, cfg: &Config, out: &mut Vec<Diagnostic>) {
-    let to = b.drink_to.as_ref().unwrap();
+fn check_expiry(b: &Bottle, to: &Cell<i32>, cfg: &Config, out: &mut Vec<Diagnostic>) {
     let gone = cfg.as_of - to.value;
     let name = b.display_name();
     if gone > LONG_DEAD_YEARS {
