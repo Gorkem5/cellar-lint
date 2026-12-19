@@ -4,6 +4,8 @@ pub struct Rule {
     pub text: &'static str,
 }
 
+// FIXME: the year counts in E006 and W301 below are copies of LONG_DEAD_YEARS
+// and LONG_KEEP_YEARS in rules.rs, keep them in sync by hand for now.
 pub const RULES: &[Rule] = &[
     Rule {
         code: "E001",
