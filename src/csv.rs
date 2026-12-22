@@ -130,15 +130,31 @@ fn parse_ignore(comment: &str) -> Vec<String> {
 }
 
 pub fn parse(src: &str) -> Result<Table, CsvError> {
+    parse_with_ignores(src).map(|(table, _)| table)
+}
+
+/// Keep each directive's source location for linting, without changing the
+/// flattened list of ignored codes exposed by Row.
+pub(crate) fn parse_with_ignores(src: &str) -> Result<(Table, Vec<Row>), CsvError> {
     let mut header: Option<Vec<String>> = None;
     let mut rows = Vec::new();
+    let mut comments = Vec::new();
     let mut pending: Vec<String> = Vec::new();
     let src = src.strip_prefix('\u{feff}').unwrap_or(src);
     for (idx, line) in src.lines().enumerate() {
         let line_no = idx + 1;
         let trimmed = line.trim();
         if trimmed.starts_with('#') {
-            pending.extend(parse_ignore(trimmed));
+            let codes = parse_ignore(trimmed);
+            if !codes.is_empty() {
+                pending.extend_from_slice(&codes);
+                comments.push(Row {
+                    line_no,
+                    raw: line.to_string(),
+                    fields: Vec::new(),
+                    ignores: codes,
+                });
+            }
             continue;
         }
         if trimmed.is_empty() {
@@ -157,7 +173,7 @@ pub fn parse(src: &str) -> Result<Table, CsvError> {
         });
     }
     match header {
-        Some(header) => Ok(Table { header, rows }),
+        Some(header) => Ok((Table { header, rows }, comments)),
         None => Err(CsvError::Empty),
     }
 }
