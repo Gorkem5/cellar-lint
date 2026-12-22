@@ -77,6 +77,7 @@ found 7 errors, 4 warnings, 2 notes
 | W303 | two different wines in one bin |
 | N101 | last year of the window |
 | N301 | qty is 0 |
+| N401 | an ignore comment suppressed nothing |
 
 `cellar-lint --explain W201` gives the longer story for each.
 
@@ -86,6 +87,10 @@ Silence a code for a single row with a comment right above it:
 # cellar-lint: ignore W201, W303
 Vietti,Castiglione Barolo,2018,barolo,2,2020,2040,A2-02,cellar
 ```
+
+If the comment suppresses nothing on the next data row, or there is no next
+row, N401 points to the comment. One matching code is enough to use the
+whole comment. Like other notes, N401 does not fail `--strict`.
 
 Style ranges (years after harvest) are built in for about 16 styles, see
 `src/styles.rs`. They are rough rules of thumb, not gospel. Override or add with

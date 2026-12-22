@@ -18,7 +18,7 @@ impl Config {
 
 pub const KNOWN_CODES: &[&str] = &[
     "E001", "E002", "E003", "E004", "E005", "E006", "W101", "W201", "W202", "W203", "W301", "W302",
-    "W303", "N101", "N301",
+    "W303", "N101", "N301", "N401",
 ];
 
 const WARM_PLACES: &[&str] = &["kitchen", "garage", "attic", "loft", "conservatory"];

@@ -82,6 +82,11 @@ pub const RULES: &[Rule] = &[
         title: "empty bin",
         text: "qty is 0. Remove the row or keep it as a record.",
     },
+    Rule {
+        code: "N401",
+        title: "unused ignore comment",
+        text: "An ignore comment suppressed nothing on the next data row, or there was no next row. Remove the comment or check its rule codes.",
+    },
 ];
 
 pub fn explain(code: &str) -> Option<String> {
